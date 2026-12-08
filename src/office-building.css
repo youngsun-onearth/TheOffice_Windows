@@ -1,0 +1,190 @@
+.building-overview {
+  width: min(100%, 1360px);
+  margin: 0 auto;
+  padding: clamp(18px, 3vh, 37px) 0 24px;
+  container: office-building / inline-size;
+}
+.building-heading { margin-bottom: 17px; }
+.building-heading h1 {
+  margin: 0;
+  font-size: clamp(26px, 4.5cqw, 41px);
+  line-height: 1.13;
+  letter-spacing: -.055em;
+  font-weight: 720;
+}
+.building-heading p, .building-count-note {
+  margin: 8px 0 0;
+  color: var(--studio-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.building-count-note { margin-left: 2px; font-size: 11px; }
+
+.building-model { position: relative; min-width: 0; }
+.building-stage {
+  --floor-rail: clamp(152px, 23cqw, 228px);
+  --floor-stage-min: clamp(450px, 70vh, 810px);
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--floor-rail);
+  height: max(var(--floor-stage-min), var(--floor-stack-height, 0px));
+  min-width: 0;
+  border: 1px solid #b0c2bd;
+  border-radius: 7px;
+  background: #e1ebe8;
+}
+.building-model-viewport {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 6px 0 0 6px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.building-model-viewport[data-dragging="true"] { cursor: grabbing; }
+.building-model-viewport:focus-visible { outline: 2px solid #396d5f; outline-offset: -3px; }
+.building-model-render { position: absolute; inset: 0; }
+.building-canvas { display: block; width: 100%; height: 100%; }
+.building-model-message {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 12px;
+  color: var(--studio-muted);
+  text-align: center;
+  pointer-events: none;
+}
+.building-model-hover {
+  position: absolute;
+  inset: auto auto 10px 10px;
+  max-width: calc(100% - 20px);
+  display: grid;
+  gap: 3px;
+  padding: 8px 12px;
+  border-radius: 5px;
+  background: #203a36ed;
+  color: #f4fcf7;
+  border: 1px solid #50756c;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+.building-model-hover strong { font-weight: 680; }
+.building-model-tools { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 8px; }
+.building-model-tools p { color: var(--studio-muted); margin: 0; font-size: 12px; line-height: 1.5; }
+.building-model-tools button { flex: 0 0 auto; }
+.building-occupants { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+
+.building-floors {
+  position: relative;
+  align-content: center;
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  margin: 0 8px 0 7px;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+}
+.building-floors[data-anchored="true"] > li {
+  position: absolute;
+  inset-inline: 0;
+  transform: translateY(-50%);
+}
+.building-floor-leader {
+  position: absolute;
+  right: 100%;
+  top: calc(50% - .5px);
+  height: 1px;
+  background: #6e9a8e;
+  transform-origin: right center;
+  pointer-events: none;
+}
+.building-floor-leader::before {
+  content: "";
+  position: absolute;
+  left: -2px;
+  top: -2px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #4d7e71;
+}
+.building-floor {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: var(--floor-label-height);
+  display: grid;
+  grid-template-columns: auto minmax(0,1fr) 13px;
+  grid-template-areas: "number room arrow" "counts counts counts";
+  align-content: center;
+  align-items: center;
+  gap: 4px 6px;
+  padding: 4px 7px;
+  border: 1px solid #abc2bc;
+  border-radius: 4px;
+  background: #f7faf8;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  pointer-events: auto;
+}
+.building-floors li[data-kind="venture"] .building-floor { background: #e9f5ef; border-color: #95bcaf; }
+.building-floors li[data-kind="lounge"] .building-floor { grid-template-areas: "number room arrow"; background: #edf3f2; }
+.building-floor:not(:disabled) { cursor: pointer; }
+.building-floor:not(:disabled):hover { box-shadow: inset 0 0 0 1px #5c9d89; background: #edf7f2; }
+.building-floor:focus-visible { outline: 2px solid #396d5f; outline-offset: -2px; }
+.building-floor:disabled { color: #506166; }
+.building-floor-number {
+  grid-area: number;
+  display: flex;
+  align-items: baseline;
+  gap: 1px;
+  min-width: 24px;
+  color: #2d5550;
+  font: 750 14px/1 ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+.building-floor-number small { font: 600 9px/1 system-ui, sans-serif; }
+.building-floor-name { grid-area: room; min-width: 0; display: flex; align-items: center; gap: 4px; }
+.building-floor-name > svg { flex: 0 0 auto; color: #52746a; }
+.building-floor-name strong { font-size: 12px; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.building-floor-arrow { grid-area: arrow; color: #42646a; }
+.building-floor-detail { grid-area: counts; color: var(--studio-muted); font-size: 10px; }
+.building-counts { grid-area: counts; min-width: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; }
+.building-count {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 3px 2px;
+  background: #e5efe9;
+  border-radius: 3px;
+  color: #265c48;
+}
+.building-count.completed { background: #e3ecee; color: #2e5363; }
+.building-count.attention { background: #f2e7db; color: #78442d; }
+.building-count strong { font: 740 12px/1 ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+.building-count small { font-size: 9px; line-height: 1.15; white-space: nowrap; }
+
+@container office-building (max-width: 710px) {
+  .building-stage { --floor-stage-min: clamp(375px, 99cqw, 610px); --floor-rail: clamp(139px, 29cqw, 184px); }
+  .building-floor { gap: 4px 3px; padding-inline: 5px; }
+  .building-floor-name strong {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    font-size: 11px;
+    line-height: 1.15;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .building-count { gap: 2px; }
+  .building-count.running small { font-size: 0; }
+  .building-count.running small::after { content: "진행"; font-size: 9px; }
+}

@@ -1,0 +1,15 @@
+{
+  "electronVersion": "45.3.3",
+  "targets": {
+    "darwin-x64": {
+      "project": "macos-intel",
+      "output": "mac-x64",
+      "sha256": "151d249b646eb8b99f1bea40aff217b10d8e21246ad8c07bb3a5982e2722660f"
+    },
+    "win32-x64": {
+      "project": "windows-x64",
+      "output": "win-x64",
+      "sha256": "49dd2d3875944f08de03d34595cd30093c588b9edcabb41a0ac481028a3a5a8a"
+    }
+  }
+}

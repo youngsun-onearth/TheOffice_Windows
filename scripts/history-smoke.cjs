@@ -1,0 +1,50 @@
+const {_electron:electron}=require('./test-electron.cjs');
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+(async()=>{
+ const root=fs.mkdtempSync(path.join(process.cwd(),'.test-artifacts/history-ui-')),data=path.join(root,'data'),officeProject=path.join(root,'Office'),project=path.join(root,'department'),stub=path.join(root,'codex-stub');
+ for(const dir of [data,officeProject,project])fs.mkdirSync(dir);
+ const officeAgents=path.join(officeProject,'AGENTS.md'),departmentAgents=path.join(project,'AGENTS.md');
+ fs.writeFileSync(officeAgents,'# 경리 Office 지침\n\n- Office 원문');fs.writeFileSync(departmentAgents,'# 부서 규칙\n\n부서 원문 유지');
+ fs.writeFileSync(stub,`#!/usr/bin/env node
+const send=m=>process.stdout.write(JSON.stringify(m)+'\\n');require('node:readline').createInterface({input:process.stdin}).on('line',line=>{const m=JSON.parse(line);if(m.id===undefined)return;let result={};if(m.method==='model/list')result={data:[{id:'test',model:'test',displayName:'Test',isDefault:true}],nextCursor:null};if(m.method==='account/read')result={account:{type:'chatgpt',email:'isolated@test'}};send({id:m.id,result});});`,{mode:0o755});
+ const now=Date.now(),dept=(id,name)=>({id,name,projectPath:project,color:'#73866b',createdAt:now,todoStorage:'department',owner:{name:'대표',color:0},note:{text:'',updatedAt:null}});
+ const member=(id,seat,name,departmentId='a',position='developer')=>({id,seat,name,departmentId,position,role:position==='accountant'?'경리':position==='manager'?'개발 팀장':'개발자',color:0,generation:1,model:'test',access:'project',status:'idle',createdAt:now,instructionCount:0,messages:[],hasOnboarded:true});
+ const seats=[0,1,2,3,4,5,6,7,10,11,12],members=seats.map((seat,i)=>member('worker-'+i,seat,i===0?'작업 담당자':'팀원 '+i));
+ members.push(member('manager',8,'부서 팀장','a','manager'),member('accountant',9,'공용 경리','a','accountant'),member('foreign',0,'다른 담당자','b'));
+ members[0].workLogs=[{id:'personal',prompt:'개인 화면 구현',request:'개인 화면 구현',startedAt:now-5000,finishedAt:now-4000,status:'completed',items:['화면 파일 수정']}];
+ members[0].messages=[{id:'personal-msg',role:'user',text:'개인 화면 구현',at:now-4500},{id:'legacy',role:'user',text:'과거 요청 기록',at:now-9000},{id:'team-msg',role:'user',text:'내부 팀 지시 중복 제외',kind:'team',at:now-2500}];
+ members[1].workLogs=Array.from({length:35},(_,i)=>({id:'many-'+i,request:'누적 작업 '+i,startedAt:now-20000+i,finishedAt:now-19000+i,status:'completed',items:[]}));
+ const run={id:'old-team',departmentId:'a',managerId:'manager',managerName:'부서 팀장',members:[],request:'팀 서버 개선',status:'completed',startedAt:now-3000,finishedAt:now-1000,orchestration:'manager',managerReport:'보관 보고',todoText:'당시 목록',events:[],tasks:[{id:'task',title:'팀 API 개선',line:-1,memberId:'worker-0',instruction:'API 개선',dependsOn:[],files:[],status:'completed',attempts:1,report:'API 수정 보고'}]};
+ fs.writeFileSync(path.join(data,'office.json'),JSON.stringify({version:1,departments:[dept('a','개발 A'),dept('b','개발 B')],members,archives:[],activities:[],officeProject,codexPath:stub,teamRuns:[run]}));
+ const env={...process.env,PIXEL_OFFICE_DATA:data,PIXEL_OFFICE_DESKTOP_IPC:path.join(root,'unused.sock')};delete env.ELECTRON_RUN_AS_NODE;
+ const launch=()=>electron.launch({executablePath:process.env.OFFICE_TEST_APP,args:process.env.OFFICE_TEST_APP?[]:['.'],env});let app=await launch();
+ try{
+  let page=await app.firstWindow();
+  const select=async name=>page.locator('.department-item').filter({hasText:name}).click();
+  const openGuidelines=async()=>{await page.getByRole('button',{name:'경리 지침 열기',exact:true}).click();const dialog=page.getByRole('dialog',{name:'경리 지침',exact:true});await dialog.getByRole('heading',{name:'경리 Office 지침',exact:true}).waitFor();return dialog;};
+  await select('개발 A');await page.waitForTimeout(4500);
+  assert.equal(await page.locator('.member-history-button').count(),0);
+  assert.equal(await page.locator('.chat-history-button').count(),0);
+  const choose=async name=>{await page.getByRole('button',{name:name+' 대화 열기',exact:true}).click();await page.getByRole('button',{name:name+' 작업 이력 열기',exact:true}).waitFor();};
+  await choose('작업 담당자');
+  const title=page.locator('.resizable-chat .chat-title');
+  assert.equal(await title.getByRole('button',{name:'작업 담당자 작업 이력 열기',exact:true}).count(),1);
+  await page.waitForTimeout(250);await page.screenshot({path:'.test-artifacts/history-chat-header.png'});
+  await page.getByRole('button',{name:'작업 담당자 작업 이력 열기',exact:true}).click();let dialog=page.getByRole('dialog',{name:'작업 담당자 작업 이력',exact:true});
+  assert.equal(await dialog.locator('li').count(),3);assert.match(await dialog.locator('li').first().innerText(),/팀 API 개선/);assert.match(await dialog.innerText(),/개인 화면 구현/);assert.match(await dialog.innerText(),/대화 기록/);assert.doesNotMatch(await dialog.innerText(),/내부 팀 지시 중복 제외|다른 담당자/);
+  await page.waitForTimeout(250);await page.screenshot({path:'.test-artifacts/history-list.png'});await page.keyboard.press('Escape');
+  await choose('공용 경리');assert.equal(await page.getByRole('button',{name:'작업 담당자 작업 이력 열기',exact:true}).count(),0);await page.getByRole('button',{name:'공용 경리 작업 이력 열기',exact:true}).click();dialog=page.getByRole('dialog',{name:'공용 경리 작업 이력',exact:true});assert.match(await dialog.innerText(),/아직 남아 있는 작업 이력이 없습니다/);await page.keyboard.press('Escape');
+  await choose('팀원 1');await page.getByRole('button',{name:'팀원 1 작업 이력 열기',exact:true}).click();dialog=page.getByRole('dialog',{name:'팀원 1 작업 이력',exact:true});assert.equal(await dialog.locator('li').count(),30);await dialog.getByRole('button',{name:'이전 이력 더 보기 (5건)',exact:true}).click();assert.equal(await dialog.locator('li').count(),35);await page.keyboard.press('Escape');
+  dialog=await openGuidelines();await page.waitForTimeout(250);await page.screenshot({path:'.test-artifacts/accountant-guidelines.png'});assert.equal(await dialog.locator('.todo-path').textContent(),officeAgents);await dialog.getByRole('button',{name:'수정',exact:true}).click();
+  const editor=dialog.getByRole('textbox',{name:'경리 지침 내용',exact:true});await editor.fill('# 경리 Office 지침\n\n- 저장한 Office 규칙');await dialog.getByRole('button',{name:'지침 저장',exact:true}).click();await dialog.getByRole('status').filter({hasText:'AGENTS.md에 저장했습니다'}).waitFor();
+  assert.match(fs.readFileSync(officeAgents,'utf8'),/저장한 Office 규칙/);assert.equal(fs.readFileSync(departmentAgents,'utf8'),'# 부서 규칙\n\n부서 원문 유지');
+  await editor.fill('저장되지 않은 편집');fs.writeFileSync(officeAgents,'# 경리 Office 지침\n\n외부 수정 보존');await dialog.getByRole('button',{name:'지침 저장',exact:true}).click();await dialog.getByRole('alert').waitFor();assert.match(fs.readFileSync(officeAgents,'utf8'),/외부 수정 보존/);
+  page.once('dialog',d=>d.accept());await dialog.getByRole('button',{name:'경리 지침 닫기',exact:true}).click();
+  await select('개발 B');assert.equal(await page.locator('.member-history-button').count(),0);dialog=await openGuidelines();assert.equal(await dialog.locator('.todo-path').textContent(),officeAgents);assert.match(await dialog.innerText(),/외부 수정 보존/);await dialog.getByRole('button',{name:'경리 지침 닫기',exact:true}).click();
+  await choose('다른 담당자');await page.getByRole('button',{name:'다른 담당자 작업 이력 열기',exact:true}).click();dialog=page.getByRole('dialog',{name:'다른 담당자 작업 이력',exact:true});assert.equal(await dialog.locator('li').count(),0);await page.keyboard.press('Escape');
+  await select('개발 A');await choose('작업 담당자');await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].setSize(760,900));await page.waitForTimeout(250);
+  await page.getByRole('button',{name:'작업 담당자 작업 이력 열기',exact:true}).focus();await page.keyboard.press('Enter');dialog=page.getByRole('dialog',{name:'작업 담당자 작업 이력',exact:true});await dialog.waitFor();assert.equal(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);await page.waitForTimeout(250);await page.screenshot({path:'.test-artifacts/history-narrow.png'});
+  await app.close();app=await launch();page=await app.firstWindow();await select('개발 A');await choose('작업 담당자');await page.getByRole('button',{name:'작업 담당자 작업 이력 열기',exact:true}).click();dialog=page.getByRole('dialog',{name:'작업 담당자 작업 이력',exact:true});assert.equal(await dialog.locator('li').count(),3);await page.keyboard.press('Escape');dialog=await openGuidelines();assert.match(await dialog.innerText(),/외부 수정 보존/);
+  console.log('PASS: chat header history button, no seat buttons, selected-member switching, concise personal/team/legacy history, deduplication, empty history, department and member isolation, Office-only accountant AGENTS editing/conflict, keyboard/narrow layout, restart persistence');
+ }finally{await app.close();}
+})().catch(error=>{console.error(error);process.exitCode=1;});

@@ -1,0 +1,14 @@
+node_modules/
+dist/
+dist-electron/
+release/
+/platform-projects/
+.DS_Store
+.test-artifacts/
+
+/docs/office/
+/.codex/
+/office.json
+.env
+.env.*
+!.env.example

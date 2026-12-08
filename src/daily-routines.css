@@ -1,0 +1,153 @@
+.session-tools > .chat-routine-button {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 5px;
+  border-radius: 4px;
+  color: #46675f;
+  font-size: calc(10px * var(--chat-text-scale, 1));
+  white-space: nowrap;
+}
+
+.chat-routine-button:hover {
+  background: #e4eeee;
+}
+
+.modal.routine-modal {
+  width: min(100%, 530px);
+  max-height: calc(100dvh - 60px);
+  padding: clamp(14px, 2.4vw, 22px);
+}
+
+.modal.routine-modal:has(.routine-list) {
+  width: min(100%, 790px);
+}
+
+.routine-modal .modal-title {
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.routine-modal .modal-title h2 {
+  margin-top: 0;
+  overflow-wrap: anywhere;
+}
+
+.daily-routines {
+  display: grid;
+  gap: 12px 16px;
+  align-items: start;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.daily-routines:has(.routine-list) {
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+}
+
+.daily-routines > p {
+  grid-column: 1 / -1;
+}
+
+.routine-list {
+  contain: size;
+  align-self: stretch;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.routine-list li {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  border: 1px solid #d4dedf;
+  border-radius: 5px;
+}
+
+.routine-list li + li {
+  margin-top: 6px;
+}
+
+.routine-list li > div {
+  min-width: 0;
+}
+
+.routine-list li span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.daily-routines form {
+  display: grid;
+  min-width: 0;
+  gap: 10px;
+}
+
+.routine-modal .daily-routines form > label {
+  margin: 0;
+  color: inherit;
+  font-size: inherit;
+}
+
+.routine-form-options,
+.routine-form-actions {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.daily-routines input[type="time"] {
+  margin-top: 4px;
+}
+
+.daily-routines .routine-enabled {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 39px;
+}
+
+.daily-routines input[type="checkbox"] {
+  width: auto;
+  min-height: auto;
+  margin: 0;
+}
+
+.daily-routines textarea {
+  display: block;
+  width: 100%;
+  height: clamp(88px, 17dvh, 166px);
+  margin-top: 4px;
+  padding: 8px 10px;
+  border: 1px solid #c4d0d2;
+  border-radius: 5px;
+  resize: none;
+  font: inherit;
+}
+
+.routine-form-actions .primary {
+  margin-left: auto;
+}
+
+.daily-routines .routine-error {
+  color: #9a3c31;
+}
+
+@media (max-width: 560px) {
+  .daily-routines:has(.routine-list) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .routine-list {
+    contain: none;
+    max-height: clamp(58px, calc(100dvh - 372px), 180px);
+  }
+}

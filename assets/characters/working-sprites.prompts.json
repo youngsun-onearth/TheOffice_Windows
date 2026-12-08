@@ -1,0 +1,48 @@
+{
+  "version": "0.10.7",
+  "tool": "built-in image_gen",
+  "basePrompt": "Use case: stylized-concept. Asset type: production pixel-art character animation atlas for the existing Pixel Office game.\nReference image: existing cast atlas, used ONLY to preserve the eight column identities, outfits, hair, skin, adult 3–4-head proportions and detailed pixel art style.\nCreate ONE strict uniform 8-column x 8-row square sprite sheet, transparent background, 2048x2048 preferred. Each of the 64 equal cells contains ONE seated office employee, full body seated on the SAME small dark gray rolling office chair. No desks, computers, monitors, keyboards, floor, scenery, labels or text anywhere. Their hands mime typing on an invisible keyboard, to align with separately rendered permanent office furniture.\nColumns left to right use the eight reference characters in the exact reference column order.\nRows exactly: 1 front-facing seated typing frame A, 2 front-facing seated typing frame B, 3 rear-facing seated typing A, 4 rear-facing seated typing B, 5 right-facing strict profile seated typing A, 6 right-facing strict profile seated typing B, 7 left-facing strict profile seated typing A, 8 left-facing strict profile seated typing B.\nThe rear view must show the back of their heads and chair back, no face. Right/left profiles must look sideways, not toward camera. Two typing frames differ ONLY by alternating wrists/fingers raised about 4 pixels; head, torso, chair, scale and anchor fixed.\nRegistration is critical: each 256x256 cell, sprite centered at x128, chair base at y235, top of head around y35. Leave transparent margins, no neighboring-cell bleed. Hands: front at (108,150),(148,150); rear around (108,75),(148,75), ahead of the shoulders; right around (215,135),(215,155); left around (41,135),(41,155). Hands positioned above the invisible desk plane, seated knees bent naturally. Preserve original character details, hair, glasses, clothes. Crisp detailed pixel clusters matching reference, not crude geometric stand-ins. Truly transparent RGBA, no checkerboard baked in. No captions. Exactly 8 rows, 8 columns.",
+  "groups": [
+    {
+      "asset": "office-working-0.png",
+      "identityReference": "office-cast-atlas.png",
+      "styleReference": null,
+      "promptSuffix": ""
+    },
+    {
+      "asset": "office-working-1.png",
+      "identityReference": "office-cast-1.png",
+      "styleReference": "office-working-0.png",
+      "promptSuffix": "This is cast group 1. Image 1 is the identity reference: use ONLY the EIGHT column characters of IMAGE 1 in exact order. Image 2 is the seated-sprite style and row-layout reference only; DO NOT borrow its character identities. Keep all 64 sprites fully inside canvas with at least 10 pixels bottom margin; no clipping of last-row chair feet. Exact equal 8x8 grid."
+    },
+    {
+      "asset": "office-working-2.png",
+      "identityReference": "office-cast-2.png",
+      "styleReference": "office-working-0.png",
+      "promptSuffix": "This is cast group 2. Image 1 is the identity reference: use ONLY the EIGHT column characters of IMAGE 1 in exact order. Image 2 is the seated-sprite style and row-layout reference only; DO NOT borrow its character identities. Keep all 64 sprites fully inside canvas with at least 10 pixels bottom margin; no clipping of last-row chair feet. Exact equal 8x8 grid."
+    },
+    {
+      "asset": "office-working-3.png",
+      "identityReference": "office-cast-3.png",
+      "styleReference": "office-working-0.png",
+      "promptSuffix": "This is cast group 3. Image 1 is the identity reference: use ONLY the EIGHT column characters of IMAGE 1 in exact order. Image 2 is the seated-sprite style and row-layout reference only; DO NOT borrow its character identities. Keep all 64 sprites fully inside canvas with at least 10 pixels bottom margin; no clipping of last-row chair feet. Exact equal 8x8 grid."
+    },
+    {
+      "asset": "office-working-4.png",
+      "identityReference": "office-cast-4.png",
+      "styleReference": "office-working-0.png",
+      "promptSuffix": "This is cast group 4. Image 1 is the identity reference: use ONLY the EIGHT column characters of IMAGE 1 in exact order. Image 2 is the seated-sprite style and row-layout reference only; DO NOT borrow its character identities. Keep all 64 sprites fully inside canvas with at least 10 pixels bottom margin; no clipping of last-row chair feet. Exact equal 8x8 grid."
+    },
+    {
+      "asset": "office-working-5.png",
+      "identityReference": "office-cast-5.png",
+      "styleReference": "office-working-0.png",
+      "promptSuffix": "This is cast group 5. Image 1 is the identity reference: use ONLY the EIGHT column characters of IMAGE 1 in exact order. Image 2 is the seated-sprite style and row-layout reference only; DO NOT borrow its character identities. Keep all 64 sprites fully inside canvas with at least 10 pixels bottom margin; no clipping of last-row chair feet. Exact equal 8x8 grid."
+    }
+  ],
+  "supplement": {
+    "asset": "office-working-6.png",
+    "purpose": "Two left-facing frames for group 1; replaces its incomplete last two atlas rows",
+    "prompt": "Generate a production sprite sheet with EXACTLY 8 COLUMNS and ONLY TWO ROWS (16 sprites total). Image 1 defines eight characters in column order; image 2 defines detailed pixel art seated style. All sixteen sprites are STRICT LEFT-FACING PROFILE, seated in dark gray office rolling chairs, hands typing on an invisible keyboard. Row1 typing wrists A, row2 alternating wrists B. Same identities as image1 left-to-right, same clothes/hair/skin/glasses, one sprite per equal cell, consistent anchors. No other directions. Full chair and feet visible, 15% transparent margin inside each cell, no cropping. Transparent RGBA, no background, NO desks, computers, keyboards, labels or text. Keep clean exact two-row layout. Wide canvas 3:1 recommended."
+  }
+}
