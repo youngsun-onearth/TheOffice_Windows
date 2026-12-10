@@ -48,7 +48,7 @@ test('image and document instructions use native localImage input and readable m
  const files=office.importAttachments(m.id,[{name:'디자인.png',data:png},{name:'요구사항.txt',data:Buffer.from('버튼을 수정하세요.')}]);
  await office.send(m.id,'이 파일대로 수정하세요.',undefined,files.map(a=>a.id));
  const input=transport.requests.find(r=>r.method==='turn/start').params.input;
- assert.deepEqual(input.slice(1),[{type:'localImage',path:files[0].path}]);assert.ok(input[0].text.includes(files[1].path));
+ assert.deepEqual(input.slice(1),[{type:'localImage',path:files[0].path}]);assert.ok(input[0].text.includes(JSON.stringify(files[1].path)));
  assert.equal(m.messages.find(msg=>msg.role==='user')!.attachments?.length,2);
  assert.match(m.workLogs![0].request,/디자인.png/);
  const restored=new Office(path.join(project,'data'),new Transport(),async()=>{},project);

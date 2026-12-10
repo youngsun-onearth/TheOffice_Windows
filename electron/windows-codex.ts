@@ -1,4 +1,24 @@
 import path from "node:path";
+import { readdirSync } from "node:fs";
+
+// Desktop launches do not inherit the terminal's extension-provided PATH.
+export function windowsCodexExtensionCandidates(home: string, arch: string) {
+  const platform = arch === "arm64" ? "windows-aarch64" : "windows-x86_64";
+  const result: string[] = [];
+  for (const editor of [".vscode", ".vscode-insiders", ".cursor"]) {
+    const root = path.join(home, editor, "extensions");
+    try {
+      const extensions = readdirSync(root, { withFileTypes: true })
+        .filter(entry => entry.isDirectory() && entry.name.startsWith("openai.chatgpt-"))
+        .sort((a, b) => b.name.localeCompare(a.name, "en", { numeric: true }));
+      for (const extension of extensions)
+        result.push(path.join(root, extension.name, "bin", platform, "codex.exe"));
+    } catch (error) {
+      if (!["ENOENT", "EACCES", "EPERM"].includes((error as NodeJS.ErrnoException).code || "")) throw error;
+    }
+  }
+  return result;
+}
 
 export function windowsCodexCandidates(
   env: NodeJS.ProcessEnv,

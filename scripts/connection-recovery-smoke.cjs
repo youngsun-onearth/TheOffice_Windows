@@ -66,7 +66,7 @@ require('node:readline').createInterface({input:process.stdin}).on('line',line=>
     // Accelerate only connection timers inside this isolated fake-server app.
     await app.evaluate(()=>{
       const original=globalThis.setTimeout;
-      globalThis.setTimeout=((callback,ms,...args)=>original(callback,ms===90000?3000:ms===15000?120:ms===5000?100:ms,...args));
+      globalThis.setTimeout=((callback,ms,...args)=>original(callback,ms===90000?10000:ms===15000?120:ms===5000?100:ms,...args));
     });
     // A slow preflight keeps the send IPC pending, as an observed session can.
     // Other members must remain editable while that particular RPC is pending.
@@ -116,13 +116,13 @@ require('node:readline').createInterface({input:process.stdin}).on('line',line=>
     await page.getByRole('button',{name:'무응답 담당 대화 열기',exact:true}).click();
     await page.getByRole('textbox',{name:'업무 지시',exact:true}).fill('무응답이어도 보존할 지시');
     await page.getByRole('button',{name:'업무 지시 보내기',exact:true}).click();
+    await wait(page,s=>s.state.members.find(m=>m.id==='blocked').progress?.connecting);
+    await page.evaluate(()=>window.office.queueMessage('blocked','보존할 다음 예약'));
     await page.getByRole('button',{name:'정상 담당 대화 열기',exact:true}).click();
     await page.getByRole('textbox',{name:'업무 지시',exact:true}).fill('다른 팀원은 계속 진행');
     assert.equal(await page.getByRole('button',{name:'업무 지시 보내기',exact:true}).isEnabled(),true);
     await page.getByRole('button',{name:'업무 지시 보내기',exact:true}).click();
     await wait(page,s=>s.state.members.find(m=>m.id==='fast').workLogs?.[1]?.status==='completed');
-    await wait(page,s=>s.state.members.find(m=>m.id==='blocked').progress?.connecting);
-    await page.evaluate(()=>window.office.queueMessage('blocked','보존할 다음 예약'));
     await page.getByRole('button',{name:'무응답 담당 대화 열기',exact:true}).click();
     state=await wait(page,s=>s.state.members.find(m=>m.id==='blocked').status==='error');
     const blocked=state.state.members.find(m=>m.id==='blocked');

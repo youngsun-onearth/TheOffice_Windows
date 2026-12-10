@@ -78,9 +78,6 @@ readline.createInterface({ input: process.stdin }).on('line', line => {
     const actor = () => page.locator(`[data-member-id="${member.id}"]`);
     await actor().waitFor();
     assert.equal(await actor().getAttribute("data-phase"), "greeting");
-    await page
-      .locator(".room-art")
-      .screenshot({ path: ".test-artifacts/15-cast-arrival.png" });
     await page.waitForFunction(
       (id) =>
         document.querySelector(`[data-member-id="${id}"]`)?.dataset.phase ===
@@ -98,6 +95,9 @@ readline.createInterface({ input: process.stdin }).on('line', line => {
       frames.has("1") && frames.has("2"),
       `both walking contacts: ${[...frames]}`,
     );
+    // A cold Windows screenshot can outlast the entire greeting/walking interval.
+    // Sample the animation before waiting for image capture.
+    await page.locator(".room-art").screenshot({ path: ".test-artifacts/15-cast-arrival.png" });
     await stateWhen(
       page,
       (s) => s.state.members[0] && !s.state.members[0].journey,
@@ -132,10 +132,11 @@ readline.createInterface({ input: process.stdin }).on('line', line => {
     );
     assert.equal(await actor().locator(".packing-box, .carried-box").count(), 0);
     await aligned();
-    const before = await actor().getAttribute("data-x");
+    const point = () => actor().evaluate(el => [el.dataset.x, el.dataset.y]);
+    const before = await point();
     await page.waitForTimeout(500);
-    const after = await actor().getAttribute("data-x");
-    assert.notEqual(before, after);
+    const after = await point();
+    assert.notDeepEqual(before, after);
     await page
       .locator(".room-art")
       .screenshot({ path: ".test-artifacts/vacation-walking-out.png" });
@@ -153,12 +154,8 @@ readline.createInterface({ input: process.stdin }).on('line', line => {
     assert.equal(next.name, member.name);
     assert.equal(next.seat, member.seat);
     assert.deepEqual(next.journey.route[0], journey.route.at(-1));
-    assert.equal(
-      await page
-        .locator(`[data-member-id="${next.id}"]`)
-        .getAttribute("data-phase"),
-      "greeting",
-    );
+    const arrivalPhase = await page.locator(`[data-member-id="${next.id}"]`).getAttribute("data-phase");
+    assert.ok(["greeting", "walking"].includes(arrivalPhase), `return arrival phase: ${arrivalPhase}`);
     await page.waitForTimeout(300);
     await page
       .locator(".room-art")

@@ -1,13 +1,16 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer, type Socket } from 'node:net';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { DesktopThreadObserver } from './desktop-thread-observer';
 
 async function fixture(t: import('node:test').TestContext, options: {status?: string; version?: number; owner?: boolean; wrongSource?: boolean; drop?: boolean} = {}) {
+  mkdirSync(path.join(process.cwd(), '.test-artifacts'), { recursive: true });
   const root = mkdtempSync(path.join(process.cwd(), '.test-artifacts/observer-'));
-  const endpoint = path.join(root, 'ipc.sock'), messages: any[] = [], sockets = new Set<Socket>();
+  const endpoint = process.platform === 'win32' ? '\\\\.\\pipe\\pixel-office-test-' + randomUUID() : path.join(root, 'ipc.sock');
+  const messages: any[] = [], sockets = new Set<Socket>();
   const server = createServer(socket => {
     sockets.add(socket); socket.on('close', () => sockets.delete(socket));
     let buffer = Buffer.alloc(0);
@@ -64,7 +67,8 @@ test('shared socket supports multiple concurrent thread status checks', async t 
 });
 
 test('a closed Desktop socket allows normal lock-protected reconnection checks',async()=>{
-  const observer=new DesktopThreadObserver(path.join(process.cwd(),'.test-artifacts/no-desktop.sock'),100);
+  const endpoint = process.platform === 'win32' ? '\\\\.\\pipe\\pixel-office-missing-' + randomUUID() : path.join(process.cwd(),'.test-artifacts/no-desktop.sock');
+  const observer=new DesktopThreadObserver(endpoint,100);
   try { assert.equal((await observer.inspect('thread-a')).state,'absent'); }
   finally { observer.close(); }
 });

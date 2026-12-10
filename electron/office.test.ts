@@ -777,7 +777,7 @@ test("Erin can be dismissed globally without a replacement and saves her handoff
   const old=office.state.archives.find(m=>m.id===erin.id)!;
   assert.equal(old.dismissed,true);assert.equal(old.threadId,'existing-erin-thread');
   assert.equal(old.handoff!.path,path.join(realpathSync(officeProject),'docs','office',`handoff-${erin.id}.md`));
-  assert.match(readFileSync(old.handoff!.path,'utf8'),new RegExp(officeProject));
+  assert.ok(readFileSync(old.handoff!.path,'utf8').includes(officeProject));
   assert.equal(existsSync(path.join(realpathSync(project),'docs','office',`handoff-${erin.id}.md`)),false);
   office.enterDepartment(d.id);office.enterDepartment(other.id);
   const restored=new Office(office.dataDir,new FakeCodex());

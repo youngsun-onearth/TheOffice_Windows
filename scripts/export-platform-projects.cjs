@@ -16,6 +16,8 @@ for (const [target, settings] of Object.entries(targets)) {
 for (const [target, settings] of Object.entries(targets)) {
   const project = path.join(output, settings.project);
   fs.mkdirSync(project);
+  if (target === "win32-x64")
+    fs.copyFileSync(path.join(root, "Start Pixel Office.cmd"), path.join(project, "Start Pixel Office.cmd"));
   for (const file of sources) {
     fs.cpSync(path.join(root, file), path.join(project, file), {
       recursive: true,

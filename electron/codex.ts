@@ -8,7 +8,7 @@ import { existsSync, readdirSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import path from "node:path";
 import { createInterface } from "node:readline";
-import { windowsCodexCandidates } from "./windows-codex";
+import { windowsCodexCandidates, windowsCodexExtensionCandidates } from "./windows-codex";
 
 export interface CodexTransport extends EventEmitter {
   request(method: string, params: unknown, options?: CodexRequestOptions): Promise<any>;
@@ -38,6 +38,8 @@ export async function findCodex(preferred?: string): Promise<string> {
       return explicit;
     }
     for (const candidate of windowsCodexCandidates(process.env, homedir(), process.arch))
+      if (existsSync(candidate) && isFile(candidate)) return candidate;
+    for (const candidate of windowsCodexExtensionCandidates(homedir(), process.arch))
       if (existsSync(candidate) && isFile(candidate)) return candidate;
     throw new Error("Codex CLI를 찾을 수 없습니다. 연결 및 설정에서 codex.exe를 선택해 주세요.");
   }
@@ -95,7 +97,8 @@ export class CodexClient extends EventEmitter implements CodexTransport {
     }
   >();
   private diagnostics = "";
-  async start(binary: string) {
+  async start(binary: string, args = ["app-server", "--listen", "stdio://"]) {
+    this.diagnostics = "";
     const shellPath = process.platform === "darwin" ? await new Promise<string>((resolve) =>
       execFile(
         "/bin/zsh",
@@ -104,7 +107,7 @@ export class CodexClient extends EventEmitter implements CodexTransport {
         (_e, out) => resolve(out.trim()),
       ),
     ) : undefined;
-    const child = spawn(binary, ["app-server", "--listen", "stdio://"], {
+    const child = spawn(binary, args, {
       env: {
         ...process.env,
         ...(shellPath ? { PATH: shellPath } : {}),

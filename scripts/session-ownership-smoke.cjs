@@ -1,7 +1,7 @@
 const { _electron:electron }=require('./test-electron.cjs');
 const net=require('node:net'),fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 (async()=>{
- const root=fs.mkdtempSync(path.join(process.cwd(),'.test-artifacts/ownership-ui-')),data=path.join(root,'data'),endpoint=path.join(root,'desktop.sock');fs.mkdirSync(data);
+ const root=fs.mkdtempSync(path.join(process.cwd(),'.test-artifacts/ownership-ui-')),data=path.join(root,'data'),endpoint=process.platform==='win32'?'\\\\.\\pipe\\pixel-office-ownership-'+process.pid:path.join(root,'desktop.sock');fs.mkdirSync(data);
  let phase='working';const messages=[],sockets=new Set();
  const server=net.createServer(socket=>{sockets.add(socket);socket.on('close',()=>sockets.delete(socket));let buffer=Buffer.alloc(0);
   const send=m=>{const b=Buffer.from(JSON.stringify(m)),h=Buffer.alloc(4);h.writeUInt32LE(b.length);socket.write(Buffer.concat([h,b]));};

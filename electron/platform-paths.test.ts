@@ -1,7 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { localLinkPath } from "./open-link";
-import { windowsCodexCandidates } from "./windows-codex";
+import { windowsCodexCandidates, windowsCodexExtensionCandidates } from "./windows-codex";
+import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
 
 test("Windows links accept drive and file URLs and resolve paths in the right workspace", () => {
   const project = "D:\\Work Folder\\Project";
@@ -30,4 +33,17 @@ test("Windows Codex discovery locates standalone and npm native runtimes without
   assert.ok(candidates.includes(home + "\\.codex\\packages\\standalone\\current\\codex.exe"));
   assert.ok(candidates.includes(home + "\\AppData\\Roaming\\npm\\node_modules\\@openai\\codex\\node_modules\\@openai\\codex-win32-x64\\vendor\\x86_64-pc-windows-msvc\\codex\\codex.exe"));
   assert.ok(candidates.every(file => file.endsWith("\\codex.exe") && !file.startsWith("relative-path")));
+});
+
+test("Windows Codex discovery finds editor extensions without PATH and prefers newer versions", t => {
+  const home = mkdtempSync(path.join(tmpdir(), "office-codex-"));
+  t.after(() => rmSync(home, { recursive: true, force: true }));
+  for (const editor of [".vscode", ".vscode-insiders", ".cursor"])
+    for (const version of ["26.9.1", "26.100.1"])
+      mkdirSync(path.join(home, editor, "extensions", "openai.chatgpt-" + version), { recursive: true });
+  const candidates = windowsCodexExtensionCandidates(home, "x64");
+  assert.equal(candidates.length, 6);
+  assert.equal(candidates[0], path.join(home, ".vscode", "extensions", "openai.chatgpt-26.100.1", "bin", "windows-x86_64", "codex.exe"));
+  assert.ok(windowsCodexExtensionCandidates(home, "arm64").every(file => file.includes("windows-aarch64")));
+  assert.deepEqual(windowsCodexExtensionCandidates(path.join(home, "missing"), "x64"), []);
 });

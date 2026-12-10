@@ -1,10 +1,11 @@
 import { test, type TestContext } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { CodexClient, CodexRequestTimeout } from './codex';
 
 async function fixture(t: TestContext) {
+  mkdirSync(path.join(process.cwd(), '.test-artifacts'), { recursive: true });
   const root = mkdtempSync(path.join(process.cwd(),'.test-artifacts/rpc-client-'));
   const binary = path.join(root,'codex-stub');
   writeFileSync(binary,`#!/usr/bin/env node
@@ -17,7 +18,7 @@ require('node:readline').createInterface({input:process.stdin}).on('line',line=>
 `,{mode:0o755});
   const client = new CodexClient();
   t.after(()=>{client.stop();rmSync(root,{recursive:true,force:true});});
-  await client.start(binary);
+  await client.start(process.execPath, [binary, 'app-server', '--listen', 'stdio://']);
   return client;
 }
 
